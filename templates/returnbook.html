@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Return Book — LibraryMS{% endblock %}
+{% block content %}
+
+<div style="min-height:calc(100vh - 68px - 76px);display:flex;align-items:center;justify-content:center;padding:40px 16px;">
+<div class="card" style="width:100%;max-width:460px;padding:40px 36px;text-align:center;">
+
+    <div style="font-size:3rem;margin-bottom:16px;">📗</div>
+    <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:10px;">Return Book</h1>
+    <p style="color:#64748b;margin-bottom:8px;">Confirm returning</p>
+    <p style="font-size:1.1rem;font-weight:700;color:#0f172a;margin-bottom:8px;">"{{ borrow.book.title }}"</p>
+    <p style="color:#64748b;font-size:.88rem;margin-bottom:28px;">
+        Due date was: <strong>{{ borrow.due_date }}</strong>
+        {% if borrow.is_overdue %}
+            &nbsp;<span class="badge badge-danger">Overdue</span>
+        {% endif %}
+    </p>
+
+    <form method="post" style="display:flex;gap:12px;justify-content:center;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">✅ Confirm Return</button>
+        <a href="{% url 'myborrows' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+
+</div>
+</div>
+{% endblock %}

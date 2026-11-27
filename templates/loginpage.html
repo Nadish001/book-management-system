@@ -1,34 +1,35 @@
 {% extends 'base.html' %}
+{% block title %}Login — LibraryMS{% endblock %}
 {% block content %}
-{% load static %}
-<link rel="stylesheet" href="{% static 'css/loginpage.css' %}?v=2">
-<div class="div">
-<form  method="post">
-    {%csrf_token%}
-    <div class="title">
-    <h2>Welcome back</h2>
-    <p>Log in to manage your books.</p>
-    </div>
-        <label>Username</label>
-        <input type="text" placeholder="enter the username" name="n1">
-        <label>Password</label>
-        <input type="password" name="p1" placeholder="enter the password">
-        <input type="submit" value="Log In">
-    <div class="new">
-        <p>New here ?</p>
-        <a href="{% url 'register' %}">Create an account</a>
-    </div>
-    {% if messages %}
-        <ul class="messages">
-        {% for message in messages %}
-            <li {% if message.tags %} class="{{ message.tags }}"{% endif %}>
-                {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
-                {{ message }}
-            </li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-</form>
-</div>
 
+<div style="min-height:calc(100vh - 68px - 76px);display:flex;align-items:center;justify-content:center;padding:40px 16px;background:linear-gradient(135deg,#f0fdfa 0%,#e0f2fe 100%);">
+<div class="card" style="width:100%;max-width:420px;padding:40px 36px;">
+
+    <div style="text-align:center;margin-bottom:28px;">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🔐</div>
+        <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:6px;">Welcome back</h1>
+        <p style="color:#64748b;">Log in to access your library account.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">Username</label>
+            <input type="text" id="id_username" name="n1" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+            <label for="id_password">Password</label>
+            <input type="password" id="id_password" name="p1" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:13px;">
+            Log In →
+        </button>
+    </form>
+
+    <div style="text-align:center;margin-top:20px;color:#64748b;font-size:.9rem;">
+        New here? <a href="{% url 'register' %}" style="color:#0d9488;font-weight:600;">Create an account</a>
+    </div>
+
+</div>
+</div>
 {% endblock %}

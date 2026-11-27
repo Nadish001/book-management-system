@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Search — LibraryMS{% endblock %}
+{% block content %}
+
+<div style="padding:48px 0;">
+<div class="container">
+
+    <h1 class="section-title" style="margin-bottom:6px;">🔍 Search Books</h1>
+    <p class="section-sub">Search by title, author, or description</p>
+
+    <!-- Search Bar -->
+    <form method="get" class="search-bar" style="max-width:600px;">
+        <input type="text" name="q" value="{{ q }}" placeholder="Enter title, author name…" autofocus>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <!-- Genre Chips -->
+    <div class="genre-chips">
+        <a href="{% url 'search' %}{% if q %}?q={{ q }}{% endif %}"
+           class="genre-chip {% if not genre_q %}active{% endif %}">All Genres</a>
+        {% for code, label in genres %}
+        <a href="?{% if q %}q={{ q }}&{% endif %}genre={{ code }}"
+           class="genre-chip {% if genre_q == code %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    {% if q or genre_q %}
+        <div style="margin-bottom:20px;color:#64748b;font-size:.9rem;">
+            {% if books %}
+                Found <strong>{{ books|length }}</strong> result{{ books|length|pluralize }}
+                {% if q %} for "<strong>{{ q }}</strong>"{% endif %}
+                {% if genre_q %} in <strong>{{ genre_q }}</strong>{% endif %}
+            {% else %}
+                No results found
+                {% if q %} for "<strong>{{ q }}</strong>"{% endif %}
+            {% endif %}
+        </div>
+
+        {% if books %}
+        <div class="books-grid">
+            {% for b in books %}
+            <a href="{% url 'viewbook' b.id %}" class="book-card" style="text-decoration:none;color:inherit;">
+                {% if b.cover_pic %}
+                    <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card-cover">
+                {% else %}
+                    <div class="book-card-cover-placeholder">📖<span>No Cover</span></div>
+                {% endif %}
+                <div class="book-card-body">
+                    <div class="book-card-title">{{ b.title }}</div>
+                    <div class="book-card-author">by {{ b.author }}</div>
+                    <div class="book-card-footer">
+                        <span class="badge">{{ b.get_genre_display }}</span>
+                        <span class="book-card-price">₹{{ b.price }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No books found</h3>
+            <p>Try different keywords or browse by genre.</p>
+        </div>
+        {% endif %}
+
+    {% else %}
+    <div class="empty-state" style="padding:48px 0;">
+        <div class="empty-icon">🔍</div>
+        <h3>Start searching</h3>
+        <p>Type a book title, author name, or select a genre above.</p>
+    </div>
+    {% endif %}
+
+</div>
+</div>
+{% endblock %}

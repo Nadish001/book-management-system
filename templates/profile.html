@@ -1,33 +1,86 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% block title %}{{ pro.user.username }}'s Profile — LibraryMS{% endblock %}
 {% block content %}
-{% load static %}
 
-<!-- <link rel="stylesheet" href="/static/css/profile.css"> -->
-<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=2">
+<div style="padding:48px 0;">
+<div class="container" style="max-width:860px;">
 
-<div class="card">
-    <div class="top">
-        <div class="topleft">
-            <div class="l1">
-                <img src="/library/{{pro.pro_pic}}" alt="heii">
+    <!-- Profile Card -->
+    <div class="card" style="overflow:visible;margin-bottom:28px;">
+        <div style="height:120px;background:linear-gradient(135deg,#0f172a,#134e4a,#0d9488);border-radius:12px 12px 0 0;"></div>
+        <div style="padding:0 36px 36px;position:relative;">
+
+            <!-- Avatar -->
+            <div style="position:absolute;top:-50px;left:36px;">
+                {% if pro.pro_pic %}
+                    <img src="{{ pro.pro_pic.url }}" alt="{{ pro.user }}"
+                         style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 20px rgba(0,0,0,.15);">
+                {% else %}
+                    <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#5eead4);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 4px 20px rgba(0,0,0,.15);">
+                        👤
+                    </div>
+                {% endif %}
             </div>
-            <div class="l2">
-                <h2>{{pro.user}}</h2>
-                <p>{{pro.email}}</p>
-                <p>{{pro.phone}}</p>
-            </div>            
-        </div>
-        <div class="topright">
-            <a href="{% url 'proedit' %}"><button>Edit profile</button></a>
-        </div>
-    </div>
-    <div class="mid">
-    <h3>Bio</h3>
-    <p>{{pro.bio}}</p>
-    </div>
-    <div class="bot">
 
+            <!-- Edit button -->
+            <div style="display:flex;justify-content:flex-end;padding-top:16px;margin-bottom:40px;">
+                <a href="{% url 'proedit' %}" class="btn btn-outline btn-sm">✏️ Edit Profile</a>
+            </div>
+
+            <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:4px;">{{ pro.user }}</h1>
+            <p style="color:#64748b;margin-bottom:20px;">{{ pro.email }}</p>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;">
+                {% if pro.phone %}
+                <div style="background:#f8fafc;border-radius:8px;padding:14px;">
+                    <div style="font-size:.75rem;color:#64748b;font-weight:600;">PHONE</div>
+                    <div style="font-weight:600;margin-top:4px;">{{ pro.phone }}</div>
+                </div>
+                {% endif %}
+                <div style="background:#f8fafc;border-radius:8px;padding:14px;">
+                    <div style="font-size:.75rem;color:#64748b;font-weight:600;">BOOKS BORROWED</div>
+                    <div style="font-weight:600;margin-top:4px;">{{ borrows|length }}</div>
+                </div>
+            </div>
+
+            {% if pro.bio %}
+            <div>
+                <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:8px;">ABOUT</div>
+                <p style="line-height:1.75;color:#334155;">{{ pro.bio }}</p>
+            </div>
+            {% endif %}
+        </div>
     </div>
+
+    <!-- Borrowed Books -->
+    <div class="card p-6">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <h2 style="font-size:1.1rem;font-weight:700;">🔖 Borrowed Books</h2>
+            <a href="{% url 'myborrows' %}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        {% if borrows %}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+            {% for borrow in borrows %}
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1.5px solid #e2e8f0;border-radius:8px;">
+                <div>
+                    <div style="font-weight:600;">{{ borrow.book.title }}</div>
+                    <div style="font-size:.82rem;color:#64748b;">Due: {{ borrow.due_date }}</div>
+                </div>
+                <span class="badge {% if borrow.is_overdue %}badge-danger{% else %}badge-success{% endif %}">
+                    {% if borrow.is_overdue %}Overdue{% else %}Active{% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:30px 0;">
+            <div class="empty-icon">📚</div>
+            <p>You haven't borrowed any books yet.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary mt-4">Browse Books</a>
+        </div>
+        {% endif %}
+    </div>
+
 </div>
-
+</div>
 {% endblock %}

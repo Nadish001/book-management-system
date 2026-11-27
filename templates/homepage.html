@@ -1,25 +1,118 @@
 {% extends 'base.html' %}
+{% block title %}Home — LibraryMS{% endblock %}
 {% block content %}
-<div class="content">
-   <h1> home page</h1> 
-   {% if messages %}
-        <ul class="messages">
-        {% for message in messages %}
-            <li {% if message.tags %} class="{{ message.tags }}"{% endif %}>
-                {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
-                {{ message }}
-            </li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-</div>
+
+<!-- ── Hero ─────────────────────────────────────────────────── -->
+<section style="
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 60%, #0d9488 100%);
+    padding: 72px 24px 60px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+">
+    <div style="position:absolute;inset:0;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><circle cx=%2240%22 cy=%2240%22 r=%2238%22 fill=%22none%22 stroke=%22rgba(255,255,255,.04)%22 stroke-width=%221%22/></svg>') repeat;opacity:.5;"></div>
+    <div style="position:relative;max-width:680px;margin:0 auto;">
+        <div style="font-size:3.5rem;margin-bottom:16px;animation:bounceIn .6s ease;">📚</div>
+        <h1 style="font-size:2.6rem;font-weight:800;line-height:1.15;margin-bottom:16px;letter-spacing:-.5px;">
+            Welcome to <span style="color:#5eead4;">LibraryMS</span>
+        </h1>
+        <p style="font-size:1.1rem;color:#94a3b8;margin-bottom:32px;line-height:1.6;">
+            Discover thousands of books. Browse by genre, search by title, and manage your reading journey — all in one place.
+        </p>
+
+        <!-- Search bar in hero -->
+        <form method="get" action="{% url 'search' %}" style="display:flex;gap:10px;max-width:500px;margin:0 auto 28px;">
+            <input type="text" name="q" placeholder="Search by title, author, genre…"
+                value="{{ search_q }}"
+                style="flex:1;padding:14px 18px;border:none;border-radius:10px;font-size:.95rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(10px);">
+            <button type="submit" class="btn btn-primary btn-lg" style="white-space:nowrap;">🔍 Search</button>
+        </form>
+
+        <!-- Quick stats -->
+        <div style="display:flex;gap:32px;justify-content:center;flex-wrap:wrap;">
+            <div style="text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#5eead4;">{{ total_books }}</div>
+                <div style="font-size:.82rem;color:#94a3b8;margin-top:2px;">Books</div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#5eead4;">{{ total_authors }}</div>
+                <div style="font-size:.82rem;color:#94a3b8;margin-top:2px;">Authors</div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:1.6rem;font-weight:800;color:#5eead4;">10</div>
+                <div style="font-size:.82rem;color:#94a3b8;margin-top:2px;">Genres</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Catalogue ──────────────────────────────────────────────── -->
+<section style="padding:48px 0;">
+    <div class="container">
+
+        <!-- Genre Chips -->
+        <div class="genre-chips">
+            <a href="{% url 'home' %}"
+               class="genre-chip {% if not genre_q %}active{% endif %}">All</a>
+            {% for code, label in genres %}
+            <a href="?genre={{ code }}"
+               class="genre-chip {% if genre_q == code %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+
+        {% if books %}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            <div>
+                <h2 class="section-title">
+                    {% if genre_q %}
+                        {% for code, label in genres %}{% if code == genre_q %}{{ label }}{% endif %}{% endfor %} Books
+                    {% else %}
+                        All Books
+                    {% endif %}
+                </h2>
+                <p class="section-sub">{{ books|length }} book{{ books|length|pluralize }} found</p>
+            </div>
+        </div>
+
+        <div class="books-grid">
+            {% for b in books %}
+            <a href="{% url 'viewbook' b.id %}" class="book-card" style="text-decoration:none;color:inherit;">
+                {% if b.cover_pic %}
+                    <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card-cover">
+                {% else %}
+                    <div class="book-card-cover-placeholder">📖<span>No Cover</span></div>
+                {% endif %}
+                <div class="book-card-body">
+                    <div class="book-card-title">{{ b.title }}</div>
+                    <div class="book-card-author">by {{ b.author }}</div>
+                    <div class="book-card-footer">
+                        <span class="badge">{{ b.get_genre_display }}</span>
+                        <span class="book-card-price">₹{{ b.price }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No books found</h3>
+            <p>Try a different genre or search term.</p>
+            {% if user.is_superuser %}
+            <a href="{% url 'addbook' %}" class="btn btn-primary mt-4">➕ Add First Book</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
 
 <style>
-.content{
-    display: flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
+@keyframes bounceIn {
+    0%  { transform: scale(.5); opacity:0; }
+    70% { transform: scale(1.1); }
+    100%{ transform: scale(1);  opacity:1; }
 }
 </style>
 {% endblock %}
