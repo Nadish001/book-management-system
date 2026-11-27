@@ -213,4 +213,23 @@ def deletebook(request, bid):
 
 # ─── Search View ──────────────────────────────────────────────────────────────
 
+def searchbooks(request):
+    q = request.GET.get('q', '').strip()
+    genre_q = request.GET.get('genre', '')
+    books = Books.objects.all()
+    if q:
+        books = books.filter(
+            Q(title__icontains=q) |
+            Q(author__icontains=q) |
+            Q(des__icontains=q)
+        )
+    if genre_q:
+        books = books.filter(genre=genre_q)
+    genres = Books.GENRE_CHOICES
+    return render(request, 'searchresults.html', {
+        'books': books,
+        'q': q,
+        'genre_q': genre_q,
+        'genres': genres,
+    })
 
