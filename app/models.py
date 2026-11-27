@@ -42,7 +42,6 @@ class Books(models.Model):
     des = models.TextField()
     genre = models.CharField(max_length=20, choices=GENRE_CHOICES, default='other')
     author = models.CharField(max_length=100)
-    price = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     cover_pic = models.ImageField(upload_to='coverpage', blank=True)
     added_on = models.DateTimeField(auto_now_add=True, null=True, blank=True)
     available_copies = models.IntegerField(default=1)

@@ -27,11 +27,7 @@
                 <h1 style="font-size:1.9rem;font-weight:800;line-height:1.2;margin-bottom:8px;">{{ book.title }}</h1>
                 <p style="color:#64748b;font-size:1rem;margin-bottom:24px;">by <strong>{{ book.author }}</strong></p>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
-                    <div style="background:#f8fafc;border-radius:8px;padding:14px;">
-                        <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:4px;">PRICE</div>
-                        <div style="font-size:1.3rem;font-weight:800;color:#0f766e;">₹{{ book.price }}</div>
-                    </div>
+                <div style="display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:24px;">
                     <div style="background:#f8fafc;border-radius:8px;padding:14px;">
                         <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:4px;">AVAILABLE</div>
                         <div style="font-size:1.3rem;font-weight:800;color:{% if book.available_copies > 0 %}#166534{% else %}#991b1b{% endif %};">

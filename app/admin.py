@@ -3,7 +3,7 @@ from .models import Profile, Author, Books, Borrow
 
 @admin.register(Books)
 class BooksAdmin(admin.ModelAdmin):
-    list_display = ['title', 'author', 'genre', 'price', 'available_copies']
+    list_display = ['title', 'author', 'genre', 'available_copies']
     list_filter = ['genre']
     search_fields = ['title', 'author']
 
