@@ -233,3 +233,56 @@ def searchbooks(request):
         'genres': genres,
     })
 
+
+# ─── Borrow / Return Views ────────────────────────────────────────────────────
+
+@login_required(login_url='login')
+def borrowbook(request, bid):
+    book = get_object_or_404(Books, id=bid)
+    if book.available_copies < 1:
+        messages.error(request, "No copies of this book are currently available.")
+        return redirect('viewbook', bid=bid)
+    already = Borrow.objects.filter(user=request.user, book=book, status='active').exists()
+    if already:
+        messages.warning(request, "You have already borrowed this book.")
+        return redirect('viewbook', bid=bid)
+    if request.method == 'POST':
+        form = BorrowForm(request.POST)
+        if form.is_valid():
+            borrow = form.save(commit=False)
+            borrow.user = request.user
+            borrow.book = book
+            borrow.save()
+            book.available_copies = max(0, book.available_copies - 1)
+            book.save()
+            messages.success(request, f'You have borrowed "{book.title}". Due on {borrow.due_date}.')
+            return redirect('myborrows')
+    else:
+        form = BorrowForm()
+    return render(request, 'borrowbook.html', {'form': form, 'book': book})
+
+
+@login_required(login_url='login')
+def returnbook(request, borrow_id):
+    borrow = get_object_or_404(Borrow, id=borrow_id, user=request.user)
+    if request.method == 'POST':
+        borrow.status = 'returned'
+        borrow.return_date = timezone.now().date()
+        borrow.save()
+        borrow.book.available_copies += 1
+        borrow.book.save()
+        messages.success(request, f'"{borrow.book.title}" returned successfully. Thank you!')
+        return redirect('myborrows')
+    return render(request, 'returnbook.html', {'borrow': borrow})
+
+
+@login_required(login_url='login')
+def myborrows(request):
+    active = Borrow.objects.filter(user=request.user, status='active').select_related('book')
+    returned = Borrow.objects.filter(user=request.user, status='returned').select_related('book')
+    today = timezone.now().date()
+    return render(request, 'myborrows.html', {
+        'active_borrows': active,
+        'returned_borrows': returned,
+        'today': today,
+    })
