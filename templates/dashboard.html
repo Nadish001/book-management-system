@@ -1,127 +1,103 @@
 {% extends 'base.html' %}
 {% block title %}Dashboard — LibraryMS{% endblock %}
 {% block content %}
+<div class="container page">
 
-<div style="padding:40px 0;">
-<div class="container">
+  <div class="page-header">
+    <h1 class="page-header__title">Dashboard</h1>
+    <p class="page-header__sub">Welcome back, {{ request.user.username }}</p>
+  </div>
 
-    <!-- Page Header -->
-    <div style="margin-bottom:32px;">
-        <h1 class="section-title" style="font-size:1.8rem;">👋 Hello, {{ request.user.username }}!</h1>
-        <p class="section-sub">Here's an overview of the library.</p>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-card__num">{{ total_books }}</div>
+      <div class="stat-card__label">Total Books</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__num">{{ total_authors }}</div>
+      <div class="stat-card__label">Authors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__num">{{ genre_counts|length }}</div>
+      <div class="stat-card__label">Genres</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__num">{{ my_borrows|length }}</div>
+      <div class="stat-card__label">Borrowed by You</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+
+    <div class="card card--padded">
+      <div class="section__title">Recently Added</div>
+      {% if recent_books %}
+        {% for b in recent_books %}
+        <div class="borrow-item">
+          {% if b.cover_pic %}
+            <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="borrow-item__thumb">
+          {% else %}
+            <div class="borrow-item__thumb-ph">&#128218;</div>
+          {% endif %}
+          <div>
+            <a href="{% url 'viewbook' b.id %}" class="borrow-item__title" style="color:inherit;">{{ b.title }}</a>
+            <div class="borrow-item__meta">{{ b.author }}</div>
+            <span class="badge" style="margin-top:4px;">{{ b.get_genre_display }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty" style="padding:24px 0;">
+          <div class="empty__text">No books yet.</div>
+        </div>
+      {% endif %}
+      <hr class="divider">
+      <a href="{% url 'home' %}" class="btn btn--outline btn--sm">Browse All Books</a>
     </div>
 
-    <!-- Stat Cards -->
-    <div class="stat-grid">
-        <div class="stat-card">
-            <div class="stat-icon">📚</div>
-            <div class="stat-num">{{ total_books }}</div>
-            <div class="stat-label">Total Books</div>
+    <div class="card card--padded">
+      <div class="section__title">Genre Breakdown</div>
+      {% if genre_counts %}
+      <div class="genre-bar">
+        {% for g in genre_counts %}
+        <div class="genre-bar__row">
+          <span class="genre-bar__name">{{ g.genre|capfirst }}</span>
+          <div class="genre-bar__track">
+            <div class="genre-bar__fill" style="width:{% widthratio g.count total_books 100 %}%"></div>
+          </div>
+          <span class="genre-bar__count">{{ g.count }}</span>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">✍️</div>
-            <div class="stat-num">{{ total_authors }}</div>
-            <div class="stat-label">Authors</div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p style="color:var(--clr-muted);font-size:.875rem;">No data yet.</p>
+      {% endif %}
+
+      {% if my_borrows %}
+      <hr class="divider">
+      <div class="section__title">Currently Borrowed</div>
+      {% for borrow in my_borrows %}
+      <div class="borrow-item">
+        <div class="borrow-item__thumb-ph">&#128218;</div>
+        <div>
+          <div class="borrow-item__title">{{ borrow.book.title }}</div>
+          <div class="borrow-item__meta">Due: {{ borrow.due_date }}</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">📂</div>
-            <div class="stat-num">{{ genre_counts|length }}</div>
-            <div class="stat-label">Genres in Library</div>
+        <div class="borrow-item__action">
+          <a href="{% url 'returnbook' borrow.id %}" class="btn btn--outline btn--sm">Return</a>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon">🔖</div>
-            <div class="stat-num">{{ my_borrows|length }}</div>
-            <div class="stat-label">Books You're Borrowing</div>
-        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex-wrap:wrap;" class="dashboard-grid">
+  </div>
 
-        <!-- Recently Added Books -->
-        <div class="card p-6">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-                <h2 style="font-size:1.1rem;font-weight:700;">📖 Recently Added</h2>
-                <a href="{% url 'home' %}" class="btn btn-outline btn-sm">View All</a>
-            </div>
-            {% if recent_books %}
-            <div style="display:flex;flex-direction:column;gap:14px;">
-                {% for b in recent_books %}
-                <a href="{% url 'viewbook' b.id %}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px;border-radius:8px;transition:.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='none'">
-                    {% if b.cover_pic %}
-                        <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" style="width:40px;height:55px;object-fit:cover;border-radius:4px;flex-shrink:0;">
-                    {% else %}
-                        <div style="width:40px;height:55px;border-radius:4px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📘</div>
-                    {% endif %}
-                    <div>
-                        <div style="font-weight:600;font-size:.9rem;">{{ b.title }}</div>
-                        <div style="font-size:.8rem;color:#64748b;">{{ b.author }}</div>
-                        <span class="badge" style="margin-top:4px;">{{ b.get_genre_display }}</span>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
-            {% else %}
-            <div class="empty-state" style="padding:30px 0;">
-                <div class="empty-icon">📭</div>
-                <p>No books added yet.</p>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Genre Breakdown -->
-        <div class="card p-6">
-            <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:20px;">📊 Genres Breakdown</h2>
-            {% if genre_counts %}
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                {% for g in genre_counts %}
-                <div>
-                    <div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;margin-bottom:4px;">
-                        <span>{{ g.genre|capfirst }}</span>
-                        <span style="color:#0d9488;">{{ g.count }}</span>
-                    </div>
-                    <div style="background:#e2e8f0;border-radius:999px;height:8px;overflow:hidden;">
-                        <div style="height:100%;background:linear-gradient(90deg,#0d9488,#5eead4);border-radius:999px;width:{% widthratio g.count total_books 100 %}%;transition:.4s;"></div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% else %}
-            <p class="text-muted">No genre data yet.</p>
-            {% endif %}
-
-            <!-- My Active Borrows -->
-            {% if my_borrows %}
-            <div style="margin-top:28px;">
-                <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">🔖 Currently Borrowed</h3>
-                {% for borrow in my_borrows %}
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e2e8f0;">
-                    <div>
-                        <div style="font-weight:600;font-size:.87rem;">{{ borrow.book.title }}</div>
-                        <div style="font-size:.78rem;color:#64748b;">Due: {{ borrow.due_date }}</div>
-                    </div>
-                    <a href="{% url 'returnbook' borrow.id %}" class="btn btn-outline btn-sm">Return</a>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-        </div>
-
-    </div>
-
-    <!-- Quick Links -->
-    <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a href="{% url 'home' %}" class="btn btn-primary">📚 Browse Books</a>
-        <a href="{% url 'myborrows' %}" class="btn btn-outline">🔖 My Borrowed Books</a>
-        <a href="{% url 'authors' %}" class="btn btn-secondary">✍️ Authors</a>
-        <a href="{% url 'search' %}" class="btn btn-secondary">🔍 Search</a>
-    </div>
+  <div class="action-bar" style="margin-top:24px;">
+    <a href="{% url 'home' %}"      class="btn btn--primary">Browse Books</a>
+    <a href="{% url 'myborrows' %}" class="btn btn--ghost">My Borrowed Books</a>
+    <a href="{% url 'authors' %}"   class="btn btn--ghost">Authors</a>
+  </div>
 
 </div>
-</div>
-
-<style>
-@media(max-width:768px){
-    .dashboard-grid { grid-template-columns:1fr !important; }
-}
-</style>
 {% endblock %}

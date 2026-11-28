@@ -1,71 +1,59 @@
 {% extends 'base.html' %}
 {% block title %}{{ book.title }} — LibraryMS{% endblock %}
 {% block content %}
+<div class="container page">
+  <div class="card card--padded">
+    <div class="vb-wrap">
 
-<div style="padding:48px 0;">
-<div class="container" style="max-width:860px;">
+      <div class="vb-cover">
+        {% if book.cover_pic %}
+          <img src="{{ book.cover_pic.url }}" alt="{{ book.title }}">
+        {% else %}
+          <div class="vb-cover-ph">&#128218;<span>No Cover</span></div>
+        {% endif %}
+      </div>
 
-    <div class="card" style="overflow:visible;">
-        <div style="padding:36px;display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap;">
+      <div class="vb-info">
+        <div class="vb-genre"><span class="badge">{{ book.get_genre_display }}</span></div>
+        <h1 class="vb-title">{{ book.title }}</h1>
+        <p class="vb-author">by {{ book.author }}</p>
 
-            <!-- Cover -->
-            <div style="flex-shrink:0;">
-                {% if book.cover_pic %}
-                    <img src="{{ book.cover_pic.url }}" alt="{{ book.title }}"
-                         style="width:200px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);">
-                {% else %}
-                    <div style="width:200px;height:280px;border-radius:12px;background:linear-gradient(135deg,#ccfbf1,#99f6e4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:3rem;color:#0d9488;">
-                        📖
-                        <span style="font-size:.8rem;font-weight:600;">No Cover</span>
-                    </div>
-                {% endif %}
+        <div class="info-grid">
+          <div class="info-block">
+            <div class="info-block__label">Available</div>
+            <div class="info-block__val" style="color:{% if book.available_copies > 0 %}var(--clr-success){% else %}var(--clr-danger){% endif %}">
+              {{ book.available_copies }} cop{{ book.available_copies|pluralize:'y,ies' }}
             </div>
-
-            <!-- Info -->
-            <div style="flex:1;min-width:220px;">
-                <span class="badge" style="margin-bottom:12px;">{{ book.get_genre_display }}</span>
-                <h1 style="font-size:1.9rem;font-weight:800;line-height:1.2;margin-bottom:8px;">{{ book.title }}</h1>
-                <p style="color:#64748b;font-size:1rem;margin-bottom:24px;">by <strong>{{ book.author }}</strong></p>
-
-                <div style="display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:24px;">
-                    <div style="background:#f8fafc;border-radius:8px;padding:14px;">
-                        <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:4px;">AVAILABLE</div>
-                        <div style="font-size:1.3rem;font-weight:800;color:{% if book.available_copies > 0 %}#166534{% else %}#991b1b{% endif %};">
-                            {{ book.available_copies }} cop{{ book.available_copies|pluralize:'y,ies' }}
-                        </div>
-                    </div>
-                </div>
-
-                <div style="margin-bottom:24px;">
-                    <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:8px;">DESCRIPTION</div>
-                    <p style="line-height:1.75;color:#334155;">{{ book.des|linebreaksbr }}</p>
-                </div>
-
-                <!-- Actions -->
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    {% if user.is_authenticated and not user.is_superuser %}
-                        {% if already_borrowed %}
-                            <span class="btn btn-secondary" style="cursor:default;">✅ Already Borrowed</span>
-                            <a href="{% url 'myborrows' %}" class="btn btn-outline">My Books</a>
-                        {% elif book.available_copies > 0 %}
-                            <a href="{% url 'borrowbook' book.id %}" class="btn btn-primary">🔖 Borrow Book</a>
-                        {% else %}
-                            <span class="btn btn-secondary" style="cursor:default;">❌ Not Available</span>
-                        {% endif %}
-                    {% endif %}
-
-                    {% if user.is_superuser %}
-                        <a href="{% url 'editbook' book.id %}" class="btn btn-primary">✏️ Edit</a>
-                        <a href="{% url 'deletebook' book.id %}" class="btn btn-danger">🗑 Delete</a>
-                    {% endif %}
-
-                    <a href="{% url 'home' %}" class="btn btn-secondary">← Back</a>
-                </div>
-            </div>
-
+          </div>
+          <div class="info-block">
+            <div class="info-block__label">Genre</div>
+            <div class="info-block__val" style="font-size:.9rem;">{{ book.get_genre_display }}</div>
+          </div>
         </div>
-    </div>
 
-</div>
+        <div class="vb-desc-label">Description</div>
+        <p class="vb-desc">{{ book.des|linebreaksbr }}</p>
+
+        <div class="vb-actions">
+          {% if user.is_authenticated and not user.is_superuser %}
+            {% if already_borrowed %}
+              <span class="btn btn--ghost" style="cursor:default;">Already Borrowed</span>
+              <a href="{% url 'myborrows' %}" class="btn btn--outline">My Books</a>
+            {% elif book.available_copies > 0 %}
+              <a href="{% url 'borrowbook' book.id %}" class="btn btn--primary">Borrow Book</a>
+            {% else %}
+              <span class="btn btn--ghost" style="cursor:default;">Not Available</span>
+            {% endif %}
+          {% endif %}
+          {% if user.is_superuser %}
+            <a href="{% url 'editbook' book.id %}"   class="btn btn--outline">Edit</a>
+            <a href="{% url 'deletebook' book.id %}" class="btn btn--danger">Delete</a>
+          {% endif %}
+          <a href="{% url 'home' %}" class="btn btn--ghost">Back</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
 </div>
 {% endblock %}

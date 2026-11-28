@@ -1,67 +1,64 @@
 {% extends 'base.html' %}
 {% block title %}Manage Books — LibraryMS{% endblock %}
 {% block content %}
+<div class="container page">
 
-<div style="padding:40px 0;">
-<div class="container">
-
-    <!-- Header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:16px;">
-        <div>
-            <h1 class="section-title">📋 Manage Books</h1>
-            <p class="section-sub">{{ total }} book{{ total|pluralize }} in the library</p>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a href="{% url 'addbook' %}" class="btn btn-primary">➕ Add Book</a>
-            <a href="{% url 'addauthor' %}" class="btn btn-outline">✍️ Add Author</a>
-            <a href="{% url 'authors' %}" class="btn btn-secondary">👤 View Authors</a>
-        </div>
+  <div class="page-header">
+    <div class="page-header__row">
+      <div>
+        <h1 class="page-header__title">Manage Books</h1>
+        <p class="page-header__sub">{{ total }} book{{ total|pluralize }} in the library</p>
+      </div>
+      <div class="action-bar">
+        <a href="{% url 'addbook' %}"   class="btn btn--primary">Add Book</a>
+        <a href="{% url 'addauthor' %}" class="btn btn--ghost">Add Author</a>
+        <a href="{% url 'authors' %}"   class="btn btn--ghost">Authors</a>
+      </div>
     </div>
+  </div>
 
-    <!-- Search Bar -->
-    <form method="get" class="search-bar">
-        <input type="text" name="q" value="{{ search_q }}" placeholder="Search books by title or author…">
-        <button type="submit" class="btn btn-primary">Search</button>
-        {% if search_q %}<a href="{% url 'managepage' %}" class="btn btn-secondary">Clear</a>{% endif %}
-    </form>
+  <form method="get" class="search">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by title or author…" class="search__input">
+    <button type="submit" class="btn btn--primary">Search</button>
+    {% if search_q %}<a href="{% url 'managepage' %}" class="btn btn--ghost">Clear</a>{% endif %}
+  </form>
 
-    {% if book %}
-    <div class="books-grid">
-        {% for b in book %}
-        <div class="book-card">
-            {% if b.cover_pic %}
-                <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card-cover">
-            {% else %}
-                <div class="book-card-cover-placeholder">📖<span>No Cover</span></div>
-            {% endif %}
-            <div class="book-card-body">
-                <div class="book-card-title">{{ b.title }}</div>
-                <div class="book-card-author">by {{ b.author }}</div>
-                <div style="margin-bottom:10px;">
-                    <span class="badge">{{ b.get_genre_display }}</span>
-                    {% if b.available_copies < 1 %}
-                        <span class="badge badge-danger" style="margin-left:4px;">Out of Stock</span>
-                    {% endif %}
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
-                    <a href="{% url 'viewbook' b.id %}" class="btn btn-outline btn-sm">👁 View</a>
-                    <a href="{% url 'editbook' b.id %}" class="btn btn-secondary btn-sm">✏️ Edit</a>
-                    <a href="{% url 'deletebook' b.id %}" class="btn btn-danger btn-sm">🗑</a>
-                </div>
-            </div>
+  {% if book %}
+  <div class="book-grid">
+    {% for b in book %}
+    <div class="book-card">
+      {% if b.cover_pic %}
+        <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card__cover">
+      {% else %}
+        <div class="book-card__placeholder">&#128218;<span>No Cover</span></div>
+      {% endif %}
+      <div class="book-card__body">
+        <div class="book-card__title">{{ b.title }}</div>
+        <div class="book-card__author">{{ b.author }}</div>
+        <div style="margin:4px 0 8px;">
+          <span class="badge">{{ b.get_genre_display }}</span>
+          {% if b.available_copies < 1 %}<span class="badge badge--red" style="margin-left:3px;">Out</span>{% endif %}
         </div>
-        {% endfor %}
+        <div class="action-bar">
+          <a href="{% url 'viewbook' b.id %}"  class="btn btn--ghost btn--sm">View</a>
+          <a href="{% url 'editbook' b.id %}"  class="btn btn--ghost btn--sm">Edit</a>
+          <a href="{% url 'deletebook' b.id %}" class="btn btn--danger btn--sm">Del</a>
+        </div>
+      </div>
     </div>
+    {% endfor %}
+  </div>
 
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <h3>No books found</h3>
-        <p>{% if search_q %}No results for "{{ search_q }}".{% else %}Start by adding your first book.{% endif %}</p>
-        <a href="{% url 'addbook' %}" class="btn btn-primary mt-4">➕ Add Book</a>
+  {% else %}
+  <div class="card">
+    <div class="empty">
+      <div class="empty__icon">&#128218;</div>
+      <div class="empty__title">No books found</div>
+      <p class="empty__text">{% if search_q %}No results for "{{ search_q }}".{% else %}Start by adding your first book.{% endif %}</p>
+      <a href="{% url 'addbook' %}" class="btn btn--primary" style="margin-top:14px;">Add Book</a>
     </div>
-    {% endif %}
+  </div>
+  {% endif %}
 
-</div>
 </div>
 {% endblock %}

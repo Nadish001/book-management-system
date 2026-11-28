@@ -36,6 +36,7 @@ class Books(models.Model):
         ('selfhelp', 'Self-help'),
         ('business', 'Business / Finance'),
         ('tech', 'Technology / Programming'),
+        ('malayalam', 'Malayalam Novel'),
         ('other', 'Other'),
     ]
     title = models.CharField(max_length=200)
