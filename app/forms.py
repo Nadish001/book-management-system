@@ -8,8 +8,6 @@ class Registerform(UserCreationForm):
     class Meta:
         model = User
         fields = ['username', 'email']
-
-
 class Profileform(forms.ModelForm):
     class Meta:
         model = Profile
@@ -21,27 +19,20 @@ class Profileform(forms.ModelForm):
                 'rows': 3,
             }),
         }
-
     def clean(self):
         cleaned_data = super().clean()
         phone = cleaned_data.get('phone')
         if phone is not None and len(str(phone)) != 10:
             raise forms.ValidationError("Phone number must be exactly 10 digits.")
         return cleaned_data
-
-
 class Authorform(forms.ModelForm):
     class Meta:
         model = Author
         fields = "__all__"
-
-
 class Bookform(forms.ModelForm):
     class Meta:
         model = Books
         fields = "__all__"
-
-
 class BorrowForm(forms.ModelForm):
     class Meta:
         model = Borrow

@@ -9,8 +9,8 @@ from django.utils import timezone
 from django.db.models import Q, Count
 
 
-# ─── Auth Views ───────────────────────────────────────────────────────────────
 
+#------------------------------------------------------------ Auth Views -------------------------------------------------------------------------------
 def registerpage(request):
     if request.method == 'POST':
         form = Registerform(request.POST)
