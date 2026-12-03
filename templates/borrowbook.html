@@ -1,42 +1,41 @@
 {% extends 'base.html' %}
 {% block title %}Borrow {{ book.title }} — LibraryMS{% endblock %}
 {% block content %}
+<div class="centered-page">
+  <div class="form-card form-card--wide">
 
-<div style="min-height:calc(100vh - 68px - 76px);display:flex;align-items:center;justify-content:center;padding:40px 16px;">
-<div class="card" style="width:100%;max-width:480px;padding:40px 36px;">
-
-    <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:28px;">
-        {% if book.cover_pic %}
-            <img src="{{ book.cover_pic.url }}" alt="{{ book.title }}"
-                 style="width:70px;border-radius:8px;flex-shrink:0;">
-        {% else %}
-            <div style="width:70px;height:95px;border-radius:8px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;">📘</div>
-        {% endif %}
-        <div>
-            <h1 style="font-size:1.4rem;font-weight:800;margin-bottom:4px;">Borrow Book</h1>
-            <p style="color:#64748b;font-size:.9rem;">{{ book.title }}</p>
-            <p style="color:#0d9488;font-size:.85rem;font-weight:600;">{{ book.available_copies }} cop{{ book.available_copies|pluralize:'y,ies' }} available</p>
-        </div>
+    <div class="borrow-book-head">
+      {% if book.cover_pic %}
+        <img src="{{ book.cover_pic.url }}" alt="{{ book.title }}" class="borrow-item__thumb">
+      {% else %}
+        <div class="borrow-item__thumb-ph">&#128218;</div>
+      {% endif %}
+      <div>
+        <h1 class="form-card__title">Borrow Book</h1>
+        <p class="borrow-item__meta">{{ book.title }} &middot; {{ book.author }}</p>
+        <span class="badge badge--green mt-1">{{ book.available_copies }} cop{{ book.available_copies|pluralize:'y,ies' }} available</span>
+      </div>
     </div>
 
     <form method="post">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-group">
-            <label for="{{ field.id_for_label }}">📅 {{ field.label }}</label>
-            {{ field }}
-            {% for error in field.errors %}
-            <small class="form-err">{{ error }}</small>
-            {% endfor %}
-        </div>
-        {% endfor %}
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="field__errors-nonfield">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+      </div>
+      {% endfor %}
 
-        <div style="display:flex;gap:10px;margin-top:16px;">
-            <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">🔖 Confirm Borrow</button>
-            <a href="{% url 'viewbook' book.id %}" class="btn btn-secondary">Cancel</a>
-        </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--grow">Confirm Borrow</button>
+        <a href="{% url 'viewbook' book.id %}" class="btn btn--ghost">Cancel</a>
+      </div>
     </form>
 
-</div>
+  </div>
 </div>
 {% endblock %}

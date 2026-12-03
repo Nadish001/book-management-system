@@ -21,13 +21,13 @@
         <div class="info-grid">
           <div class="info-block">
             <div class="info-block__label">Available</div>
-            <div class="info-block__val" style="color:{% if book.available_copies > 0 %}var(--clr-success){% else %}var(--clr-danger){% endif %}">
+            <div class="info-block__val {% if book.available_copies > 0 %}text-success{% else %}text-danger{% endif %}">
               {{ book.available_copies }} cop{{ book.available_copies|pluralize:'y,ies' }}
             </div>
           </div>
           <div class="info-block">
             <div class="info-block__label">Genre</div>
-            <div class="info-block__val" style="font-size:.9rem;">{{ book.get_genre_display }}</div>
+            <div class="info-block__val info-block__val--text">{{ book.get_genre_display }}</div>
           </div>
         </div>
 
@@ -37,12 +37,12 @@
         <div class="vb-actions">
           {% if user.is_authenticated and not user.is_superuser %}
             {% if already_borrowed %}
-              <span class="btn btn--ghost" style="cursor:default;">Already Borrowed</span>
+              <span class="btn btn--ghost btn--static">Already Borrowed</span>
               <a href="{% url 'myborrows' %}" class="btn btn--outline">My Books</a>
             {% elif book.available_copies > 0 %}
               <a href="{% url 'borrowbook' book.id %}" class="btn btn--primary">Borrow Book</a>
             {% else %}
-              <span class="btn btn--ghost" style="cursor:default;">Not Available</span>
+              <span class="btn btn--ghost btn--static">Not Available</span>
             {% endif %}
           {% endif %}
           {% if user.is_superuser %}

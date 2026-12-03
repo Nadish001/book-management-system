@@ -19,7 +19,7 @@
       <div class="hero__stat-label">Authors</div>
     </div>
     <div>
-      <div class="hero__stat-num">11</div>
+      <div class="hero__stat-num">{{ genres|length }}</div>
       <div class="hero__stat-label">Genres</div>
     </div>
   </div>
@@ -60,7 +60,7 @@
     <div class="empty__title">No books found</div>
     <p class="empty__text">Try a different genre or browse all books.</p>
     {% if user.is_superuser %}
-      <a href="{% url 'addbook' %}" class="btn btn--primary" style="margin-top:14px;">Add First Book</a>
+      <a href="{% url 'addbook' %}" class="btn btn--primary mt-3">Add First Book</a>
     {% endif %}
   </div>
   {% endif %}

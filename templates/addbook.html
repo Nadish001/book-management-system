@@ -1,33 +1,30 @@
 {% extends 'base.html' %}
 {% block title %}Add Book — LibraryMS{% endblock %}
 {% block content %}
-
-<div style="min-height:calc(100vh - 68px - 76px);display:flex;align-items:center;justify-content:center;padding:40px 16px;background:var(--bg);">
-<div class="card" style="width:100%;max-width:520px;padding:40px 36px;">
-
-    <div style="margin-bottom:28px;">
-        <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:6px;">📗 Add a Book</h1>
-        <p style="color:#64748b;">Enter the details of the new book.</p>
-    </div>
+<div class="centered-page">
+  <div class="form-card form-card--wide">
+    <div class="form-card__icon">&#128215;</div>
+    <h1 class="form-card__title">Add Book</h1>
+    <p class="form-card__sub">Enter the details of the new book.</p>
 
     <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-group">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% for error in field.errors %}
-            <small class="form-err">{{ error }}</small>
-            {% endfor %}
-        </div>
-        {% endfor %}
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="field__errors-nonfield">{{ form.non_field_errors }}</div>
+      {% endif %}
+      {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<span class="field__error">{{ error }}</span>{% endfor %}
+      </div>
+      {% endfor %}
 
-        <div style="display:flex;gap:10px;margin-top:8px;">
-            <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">Add Book</button>
-            <a href="{% url 'managepage' %}" class="btn btn-secondary">Cancel</a>
-        </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary btn--grow">Add Book</button>
+        <a href="{% url 'managepage' %}" class="btn btn--ghost">Cancel</a>
+      </div>
     </form>
-
-</div>
+  </div>
 </div>
 {% endblock %}

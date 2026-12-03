@@ -1,86 +1,78 @@
 {% extends 'base.html' %}
 {% block title %}{{ pro.user.username }}'s Profile — LibraryMS{% endblock %}
 {% block content %}
+<div class="container container--narrow page">
 
-<div style="padding:48px 0;">
-<div class="container" style="max-width:860px;">
-
-    <!-- Profile Card -->
-    <div class="card" style="overflow:visible;margin-bottom:28px;">
-        <div style="height:120px;background:linear-gradient(135deg,#0f172a,#134e4a,#0d9488);border-radius:12px 12px 0 0;"></div>
-        <div style="padding:0 36px 36px;position:relative;">
-
-            <!-- Avatar -->
-            <div style="position:absolute;top:-50px;left:36px;">
-                {% if pro.pro_pic %}
-                    <img src="{{ pro.pro_pic.url }}" alt="{{ pro.user }}"
-                         style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 20px rgba(0,0,0,.15);">
-                {% else %}
-                    <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#5eead4);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 4px 20px rgba(0,0,0,.15);">
-                        👤
-                    </div>
-                {% endif %}
-            </div>
-
-            <!-- Edit button -->
-            <div style="display:flex;justify-content:flex-end;padding-top:16px;margin-bottom:40px;">
-                <a href="{% url 'proedit' %}" class="btn btn-outline btn-sm">✏️ Edit Profile</a>
-            </div>
-
-            <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:4px;">{{ pro.user }}</h1>
-            <p style="color:#64748b;margin-bottom:20px;">{{ pro.email }}</p>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px;">
-                {% if pro.phone %}
-                <div style="background:#f8fafc;border-radius:8px;padding:14px;">
-                    <div style="font-size:.75rem;color:#64748b;font-weight:600;">PHONE</div>
-                    <div style="font-weight:600;margin-top:4px;">{{ pro.phone }}</div>
-                </div>
-                {% endif %}
-                <div style="background:#f8fafc;border-radius:8px;padding:14px;">
-                    <div style="font-size:.75rem;color:#64748b;font-weight:600;">BOOKS BORROWED</div>
-                    <div style="font-weight:600;margin-top:4px;">{{ borrows|length }}</div>
-                </div>
-            </div>
-
-            {% if pro.bio %}
-            <div>
-                <div style="font-size:.78rem;color:#64748b;font-weight:600;margin-bottom:8px;">ABOUT</div>
-                <p style="line-height:1.75;color:#334155;">{{ pro.bio }}</p>
-            </div>
-            {% endif %}
-        </div>
+  <div class="card profile-card">
+    <div class="profile-banner"></div>
+    <div class="profile-top">
+      {% if pro.pro_pic %}
+        <img src="{{ pro.pro_pic.url }}" alt="{{ pro.user }}" class="profile-avatar">
+      {% else %}
+        <div class="profile-avatar-ph">&#128100;</div>
+      {% endif %}
+      <a href="{% url 'proedit' %}" class="btn btn--outline btn--sm">Edit Profile</a>
     </div>
 
-    <!-- Borrowed Books -->
-    <div class="card p-6">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-            <h2 style="font-size:1.1rem;font-weight:700;">🔖 Borrowed Books</h2>
-            <a href="{% url 'myborrows' %}" class="btn btn-outline btn-sm">View All</a>
-        </div>
-        {% if borrows %}
-        <div style="display:flex;flex-direction:column;gap:14px;">
-            {% for borrow in borrows %}
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1.5px solid #e2e8f0;border-radius:8px;">
-                <div>
-                    <div style="font-weight:600;">{{ borrow.book.title }}</div>
-                    <div style="font-size:.82rem;color:#64748b;">Due: {{ borrow.due_date }}</div>
-                </div>
-                <span class="badge {% if borrow.is_overdue %}badge-danger{% else %}badge-success{% endif %}">
-                    {% if borrow.is_overdue %}Overdue{% else %}Active{% endif %}
-                </span>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state" style="padding:30px 0;">
-            <div class="empty-icon">📚</div>
-            <p>You haven't borrowed any books yet.</p>
-            <a href="{% url 'home' %}" class="btn btn-primary mt-4">Browse Books</a>
+    <div class="profile-body">
+      <h1 class="profile-name">{{ pro.user }}</h1>
+      <p class="profile-email">{{ pro.email|default:pro.user.email }}</p>
+
+      <div class="info-grid">
+        {% if pro.phone %}
+        <div class="info-block">
+          <div class="info-block__label">Phone</div>
+          <div class="info-block__val info-block__val--text">{{ pro.phone }}</div>
         </div>
         {% endif %}
+        <div class="info-block">
+          <div class="info-block__label">Books Borrowed</div>
+          <div class="info-block__val">{{ borrows|length }}</div>
+        </div>
+      </div>
+
+      {% if pro.bio %}
+      <div>
+        <div class="profile-bio-label">About</div>
+        <p class="profile-bio">{{ pro.bio }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card card--padded">
+    <div class="section-head">
+      <h2 class="section__title">Borrow History</h2>
+      <a href="{% url 'myborrows' %}" class="btn btn--outline btn--sm">View All</a>
     </div>
 
-</div>
+    {% if borrows %}
+      {% for borrow in borrows %}
+      <div class="borrow-item">
+        <div class="borrow-item__body">
+          <a href="{% url 'viewbook' borrow.book.id %}" class="borrow-item__title">{{ borrow.book.title }}</a>
+          <div class="borrow-item__meta">Due: {{ borrow.due_date }}</div>
+        </div>
+        <div class="borrow-item__action">
+          {% if borrow.status == 'returned' %}
+            <span class="badge badge--gray">Returned</span>
+          {% elif borrow.is_overdue %}
+            <span class="badge badge--red">Overdue</span>
+          {% else %}
+            <span class="badge badge--green">Active</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <div class="empty__icon">&#128218;</div>
+        <div class="empty__title">No borrowed books</div>
+        <p class="empty__text">You haven't borrowed any books yet.</p>
+        <a href="{% url 'home' %}" class="btn btn--primary mt-3">Browse Books</a>
+      </div>
+    {% endif %}
+  </div>
+
 </div>
 {% endblock %}

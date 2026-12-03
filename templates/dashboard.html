@@ -39,15 +39,15 @@
           {% else %}
             <div class="borrow-item__thumb-ph">&#128218;</div>
           {% endif %}
-          <div>
-            <a href="{% url 'viewbook' b.id %}" class="borrow-item__title" style="color:inherit;">{{ b.title }}</a>
+          <div class="borrow-item__body">
+            <a href="{% url 'viewbook' b.id %}" class="borrow-item__title">{{ b.title }}</a>
             <div class="borrow-item__meta">{{ b.author }}</div>
-            <span class="badge" style="margin-top:4px;">{{ b.get_genre_display }}</span>
+            <span class="badge mt-1">{{ b.get_genre_display }}</span>
           </div>
         </div>
         {% endfor %}
       {% else %}
-        <div class="empty" style="padding:24px 0;">
+        <div class="empty">
           <div class="empty__text">No books yet.</div>
         </div>
       {% endif %}
@@ -70,7 +70,7 @@
         {% endfor %}
       </div>
       {% else %}
-        <p style="color:var(--clr-muted);font-size:.875rem;">No data yet.</p>
+        <p class="text-muted">No data yet.</p>
       {% endif %}
 
       {% if my_borrows %}
@@ -79,7 +79,7 @@
       {% for borrow in my_borrows %}
       <div class="borrow-item">
         <div class="borrow-item__thumb-ph">&#128218;</div>
-        <div>
+        <div class="borrow-item__body">
           <div class="borrow-item__title">{{ borrow.book.title }}</div>
           <div class="borrow-item__meta">Due: {{ borrow.due_date }}</div>
         </div>
@@ -93,7 +93,7 @@
 
   </div>
 
-  <div class="action-bar" style="margin-top:24px;">
+  <div class="action-bar mt-4">
     <a href="{% url 'home' %}"      class="btn btn--primary">Browse Books</a>
     <a href="{% url 'myborrows' %}" class="btn btn--ghost">My Borrowed Books</a>
     <a href="{% url 'authors' %}"   class="btn btn--ghost">Authors</a>

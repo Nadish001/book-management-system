@@ -35,11 +35,11 @@
       <div class="book-card__body">
         <div class="book-card__title">{{ b.title }}</div>
         <div class="book-card__author">{{ b.author }}</div>
-        <div style="margin:4px 0 8px;">
+        <div class="mt-1 mb-4">
           <span class="badge">{{ b.get_genre_display }}</span>
-          {% if b.available_copies < 1 %}<span class="badge badge--red" style="margin-left:3px;">Out</span>{% endif %}
+          {% if b.available_copies < 1 %}<span class="badge badge--red">Out</span>{% endif %}
         </div>
-        <div class="action-bar">
+        <div class="action-bar book-card__footer">
           <a href="{% url 'viewbook' b.id %}"  class="btn btn--ghost btn--sm">View</a>
           <a href="{% url 'editbook' b.id %}"  class="btn btn--ghost btn--sm">Edit</a>
           <a href="{% url 'deletebook' b.id %}" class="btn btn--danger btn--sm">Del</a>
@@ -55,7 +55,7 @@
       <div class="empty__icon">&#128218;</div>
       <div class="empty__title">No books found</div>
       <p class="empty__text">{% if search_q %}No results for "{{ search_q }}".{% else %}Start by adding your first book.{% endif %}</p>
-      <a href="{% url 'addbook' %}" class="btn btn--primary" style="margin-top:14px;">Add Book</a>
+      <a href="{% url 'addbook' %}" class="btn btn--primary mt-3">Add Book</a>
     </div>
   </div>
   {% endif %}

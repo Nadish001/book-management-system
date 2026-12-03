@@ -1,22 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}Delete Book — LibraryMS{% endblock %}
 {% block content %}
+<div class="centered-page">
+  <div class="card confirm-card">
+    <div class="confirm-card__icon">&#128465;&#65039;</div>
+    <h1 class="confirm-card__title">Delete Book</h1>
+    <p class="confirm-card__text">Are you sure you want to delete</p>
+    <p class="confirm-card__name">"{{ book.title }}"?</p>
+    <p class="confirm-card__warn">This action cannot be undone.</p>
 
-<div style="min-height:calc(100vh - 68px - 76px);display:flex;align-items:center;justify-content:center;padding:40px 16px;">
-<div class="card" style="width:100%;max-width:460px;padding:40px 36px;text-align:center;">
-
-    <div style="font-size:3rem;margin-bottom:16px;">🗑️</div>
-    <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:10px;">Delete Book</h1>
-    <p style="color:#64748b;margin-bottom:8px;">Are you sure you want to delete</p>
-    <p style="font-size:1.1rem;font-weight:700;color:#0f172a;margin-bottom:28px;">"{{ book.title }}"?</p>
-    <p style="color:#ef4444;font-size:.88rem;margin-bottom:28px;">⚠️ This action cannot be undone.</p>
-
-    <form method="post" style="display:flex;gap:12px;justify-content:center;">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Yes, Delete</button>
-        <a href="{% url 'managepage' %}" class="btn btn-secondary">Cancel</a>
+    <form method="post" class="confirm-card__actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--danger">Yes, Delete</button>
+      <a href="{% url 'managepage' %}" class="btn btn--ghost">Cancel</a>
     </form>
-
-</div>
+  </div>
 </div>
 {% endblock %}

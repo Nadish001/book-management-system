@@ -1,64 +1,57 @@
 {% extends 'base.html' %}
 {% block title %}{{ author.user }} — LibraryMS{% endblock %}
 {% block content %}
+<div class="container container--narrow page">
 
-<div style="padding:48px 0;">
-<div class="container" style="max-width:1000px;">
+  <div class="card card--padded author-profile">
+    <div class="author-avatar author-avatar--lg">&#9997;&#65039;</div>
+    <div class="author-profile__info">
+      <h1 class="author-profile__name">{{ author.user }}</h1>
+      {% if author.email or author.age %}
+      <div class="author-profile__meta">
+        {% if author.email %}<span>{{ author.email }}</span>{% endif %}
+        {% if author.age %}<span>Age {{ author.age }}</span>{% endif %}
+      </div>
+      {% endif %}
+      {% if author.bio %}
+      <p class="author-profile__bio">{{ author.bio }}</p>
+      {% endif %}
+    </div>
+    <a href="{% url 'authors' %}" class="btn btn--ghost btn--sm">All Authors</a>
+  </div>
 
-    <!-- Author Card -->
-    <div class="card" style="padding:36px;margin-bottom:32px;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;">
-        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#5eead4);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;">
-            ✍️
+  <div class="page-header">
+    <h2 class="page-header__title">Books by {{ author.user }}</h2>
+    <p class="page-header__sub">{{ books|length }} book{{ books|length|pluralize }} found</p>
+  </div>
+
+  {% if books %}
+  <div class="book-grid">
+    {% for b in books %}
+    <a href="{% url 'viewbook' b.id %}" class="book-card">
+      {% if b.cover_pic %}
+        <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card__cover">
+      {% else %}
+        <div class="book-card__placeholder">&#128218;<span>No Cover</span></div>
+      {% endif %}
+      <div class="book-card__body">
+        <div class="book-card__title">{{ b.title }}</div>
+        <div class="book-card__footer">
+          <span class="badge">{{ b.get_genre_display }}</span>
         </div>
-        <div style="flex:1;">
-            <h1 style="font-size:1.8rem;font-weight:800;margin-bottom:6px;">{{ author.user }}</h1>
-            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:14px;">
-                {% if author.email %}
-                <span style="font-size:.88rem;color:#64748b;">📧 {{ author.email }}</span>
-                {% endif %}
-                {% if author.age %}
-                <span style="font-size:.88rem;color:#64748b;">🎂 Age {{ author.age }}</span>
-                {% endif %}
-            </div>
-            {% if author.bio %}
-            <p style="line-height:1.75;color:#334155;">{{ author.bio }}</p>
-            {% endif %}
-        </div>
-        {% if user.is_superuser %}
-        <a href="{% url 'managepage' %}" class="btn btn-secondary btn-sm">← Manage</a>
-        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="empty">
+      <div class="empty__icon">&#128218;</div>
+      <div class="empty__title">No books yet</div>
+      <p class="empty__text">No books found for this author.</p>
     </div>
+  </div>
+  {% endif %}
 
-    <!-- Books by this Author -->
-    <h2 class="section-title" style="margin-bottom:8px;">Books by {{ author.user }}</h2>
-    <p class="section-sub">{{ books|length }} book{{ books|length|pluralize }} found</p>
-
-    {% if books %}
-    <div class="books-grid">
-        {% for b in books %}
-        <a href="{% url 'viewbook' b.id %}" class="book-card" style="text-decoration:none;color:inherit;">
-            {% if b.cover_pic %}
-                <img src="{{ b.cover_pic.url }}" alt="{{ b.title }}" class="book-card-cover">
-            {% else %}
-                <div class="book-card-cover-placeholder">📖<span>No Cover</span></div>
-            {% endif %}
-            <div class="book-card-body">
-                <div class="book-card-title">{{ b.title }}</div>
-                <div class="book-card-footer">
-                    <span class="badge">{{ b.get_genre_display }}</span>
-                </div>
-            </div>
-        </a>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <h3>No books yet</h3>
-        <p>No books found for this author.</p>
-    </div>
-    {% endif %}
-
-</div>
 </div>
 {% endblock %}
